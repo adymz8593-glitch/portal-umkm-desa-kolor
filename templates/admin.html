@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin Premium</title>
+    <style>
+        /* --- TEMA UTAMA (MODE TERANG) --- */
+        :root {
+            --bg-body: #e2e8f0;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --accent: #0ea5e9;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --border-solid: rgba(0, 0, 0, 0.1);
+            --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            --table-header: rgba(241, 245, 249, 0.8);
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            --input-bg: rgba(241, 245, 249, 0.8);
+            
+            --sidebar-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
+            --topbar-bg: linear-gradient(to right, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
+            --sidebar-border: rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- TEMA MODE GELAP --- */
+        [data-theme="dark"] {
+            --bg-body: #090d16;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --accent: #38bdf8;
+            --border-color: rgba(255, 255, 255, 0.15);
+            --border-solid: #334155;
+            --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            --table-header: rgba(15, 23, 42, 0.8);
+            --input-bg: rgba(15, 23, 42, 0.6);
+            
+            --sidebar-bg: linear-gradient(135deg, rgba(10, 15, 28, 0.98), rgba(15, 23, 42, 0.98));
+            --topbar-bg: linear-gradient(to right, rgba(10, 15, 28, 0.98), rgba(15, 23, 42, 0.98));
+            --sidebar-border: rgba(255, 255, 255, 0.05);
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            margin: 0; padding: 0; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            display: flex; 
+            min-height: 100vh; 
+            transition: background 0.4s ease, color 0.4s ease;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 20% 30%, rgba(14,165,233,0.1) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 80%, rgba(2,132,199,0.1) 0%, transparent 40%);
+            z-index: -1;
+            animation: bgMove 15s linear infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes bgMove { 0% { transform: rotate(0deg) scale(1); } 100% { transform: rotate(10deg) scale(1.1); } }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: 265px; 
+            background: var(--sidebar-bg); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid var(--sidebar-border);
+            display: flex; 
+            flex-direction: column; 
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.15);
+        }
+        .sidebar-header { 
+            padding: 25px 20px; 
+            text-align: center; 
+            border-bottom: 1px solid var(--sidebar-border); 
+        }
+        .sidebar-header h2 { 
+            margin: 0; font-size: 1.5rem; font-weight: 800; 
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-menu { display: flex; flex-direction: column; padding: 20px 15px; flex-grow: 1; gap: 8px; }
+        .nav-item { 
+            padding: 13px 18px; 
+            color: #cbd5e1; 
+            cursor: pointer; 
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            font-weight: 600; 
+            font-size: 13.5px;
+            display: flex; align-items: center; gap: 10px;
+            border: 1px solid transparent;
+        }
+        .nav-item:hover { 
+            background: rgba(255, 255, 255, 0.1); 
+            color: #ffffff; 
+            transform: translateX(5px);
+        }
+        .nav-item.active { 
+            background: linear-gradient(135deg, #0ea5e9, #0284c7); 
+            color: white; 
+            box-shadow: 0 6px 15px rgba(14, 165, 233, 0.3);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; width: 100%; position: relative;}
+
+        /* --- TOPBAR --- */
+        .topbar { 
+            background: var(--topbar-bg); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 24px 30px; 
+            display: flex; justify-content: flex-end; align-items: center; 
+            border-bottom: 1px solid var(--sidebar-border);
+            gap: 15px; z-index: 10; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-top-action {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-top-action:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .btn-logout { 
+            background: linear-gradient(135deg, var(--danger), #be123c); 
+            color: white !important; 
+            padding: 8px 18px; 
+            border-radius: 20px; 
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-logout:hover { transform: translateY(-2px); }
+
+        .content-area { padding: 30px; overflow-y: auto; }
+        .tab-section { display: none; animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .tab-section.active { display: block; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- KARTU WELCOME --- */
+        .welcome-card { 
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover)); 
+            color: white; 
+            padding: 35px; 
+            border-radius: 24px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 15px 30px rgba(14, 165, 233, 0.3), inset 0 2px 5px rgba(255,255,255,0.3); 
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-card h2 { margin-top: 0; font-size: 2rem; font-weight: 800; }
+        .welcome-card p { opacity: 0.95; font-size: 1.05rem; margin-bottom: 25px; }
+        
+        .quick-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-action { 
+            background: rgba(255,255,255,0.15); 
+            color: white; 
+            border: 1px solid rgba(255,255,255,0.3); 
+            padding: 10px 18px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 13.5px; font-weight: bold; 
+            transition: all 0.3s ease;
+        }
+        .btn-action:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+        .btn-action.primary { background: white; color: var(--primary-hover); border-color: white; }
+
+        /* --- STATISTIK CARDS --- */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; margin-bottom: 30px; }
+        .stat-card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(16px);
+            padding: 24px; 
+            border-radius: 20px; 
+            box-shadow: var(--glass-shadow); 
+            border: 1px solid var(--border-color);
+            display: flex; align-items: center; 
+            transition: transform 0.3s ease; 
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%;
+            background: var(--accent);
+        }
+        .stat-card.green::before { background: var(--success); }
+        .stat-card.purple::before { background: var(--purple); }
+        .stat-card:hover { transform: translateY(-6px); }
+        
+        .stat-icon { 
+            font-size: 2.3rem; margin-right: 18px; 
+            background: rgba(14, 165, 233, 0.12); 
+            width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; 
+            border-radius: 16px; 
+        }
+        .stat-card.green .stat-icon { background: rgba(16, 185, 129, 0.12); }
+        .stat-card.purple .stat-icon { background: rgba(139, 92, 246, 0.12); }
+        
+        .stat-info h3 { margin: 0; font-size: 1.9rem; color: var(--text-main); font-weight: 800; }
+        .stat-info p { margin: 4px 0 0 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;}
+
+        /* --- KARTU KONTEN & FORM --- */
+        .card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(16px);
+            padding: 30px; 
+            border-radius: 24px; 
+            box-shadow: var(--glass-shadow); 
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px; 
+        }
+        h2.section-title { margin-top: 0; border-bottom: 2px dashed var(--border-solid); padding-bottom: 15px; color: var(--text-main); font-size: 1.5rem; font-weight: 800; }
+        h3.sub-title { margin: 28px 0 15px 0; color: var(--primary); font-size: 1.15rem; font-weight: 700; }
+        
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 10px; }
+        .mini-edit-box {
+            background: rgba(14, 165, 233, 0.06);
+            border: 1px solid var(--border-solid);
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .mini-edit-box h4 {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .logo-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(14, 165, 233, 0.07);
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border-solid);
+            margin-bottom: 16px;
+        }
+        .logo-preview-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text-main); font-size: 13px; }
+        input[type="text"], textarea, input[type="file"] { 
+            width: 100%; padding: 12px 15px; 
+            border: 1px solid var(--border-solid); 
+            border-radius: 12px; box-sizing: border-box; 
+            font-family: inherit; font-size: 13.5px;
+            background: var(--input-bg); color: var(--text-main); 
+            transition: all 0.3s ease;
+        }
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+            outline: none;
+        }
+        button[type="submit"] { 
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover)); 
+            color: white; border: none; padding: 13px 24px; 
+            border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 14.5px; 
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
+            transition: all 0.3s ease;
+        }
+        button[type="submit"]:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(14, 165, 233, 0.4); }
+        
+        /* --- TABEL DATA --- */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--border-solid);
+        }
+        table { width: 100%; border-collapse: collapse; color: var(--text-main); }
+        th, td { padding: 16px 15px; text-align: left; border-bottom: 1px solid var(--border-solid); }
+        th { background-color: var(--table-header); color: var(--text-muted); font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:hover td { background: rgba(14, 165, 233, 0.05); }
+        
+        img.thumb { width: 70px; height: 48px; object-fit: cover; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
+
+        .action-btns { display: flex; gap: 8px; }
+        .btn-edit { background: linear-gradient(135deg, var(--warning), #d97706); color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: bold; }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #be123c); color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: bold; }
+        
+        /* --- MODAL --- */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); overflow-y: auto; }
+        .modal-content { 
+            background: var(--card-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-color);
+            color: var(--text-main); margin: 5% auto; padding: 32px; border-radius: 24px; 
+            width: 90%; max-width: 500px; position: relative; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); 
+        }
+        .close-btn { position: absolute; top: 20px; right: 25px; font-size: 28px; font-weight: bold; cursor: pointer; color: var(--text-muted); }
+
+        /* --- TOAST --- */
+        .toast-container { position: fixed; top: 25px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast {
+            background: rgba(16, 185, 129, 0.95); color: white; 
+            padding: 15px 24px; border-radius: 16px; font-weight: bold; font-size: 14px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4); display: flex; align-items: center;
+            justify-content: space-between; min-width: 300px; pointer-events: auto;
+        }
+        .toast.error { background: rgba(239, 68, 68, 0.95); }
+        .close-toast { cursor: pointer; font-size: 20px; margin-left: 15px; }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 900px) {
+            .form-grid-3 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--sidebar-border); }
+            .sidebar-header { padding: 15px; }
+            .nav-menu { flex-direction: row; overflow-x: auto; white-space: nowrap; padding: 10px 15px; gap: 6px; }
+            .nav-item { padding: 10px 14px; font-size: 12.5px; border-radius: 20px; }
+            .topbar { padding: 15px 20px; }
+            .form-grid-2 { grid-template-columns: 1fr; }
+            
+            table, thead, tbody, th, td, tr { display: block; }
+            th { display: none; }
+            tr { margin-bottom: 15px; border: 1px solid var(--border-solid); border-radius: 12px; padding: 15px; }
+            td { text-align: right; padding-left: 48%; position: relative; border: none; padding-top: 8px; padding-bottom: 8px; }
+            td::before { content: attr(data-label); position: absolute; left: 15px; width: 42%; text-align: left; font-weight: bold; color: var(--text-muted); }
+            .action-btns { justify-content: flex-end; }
+            img.thumb { display: block; margin-left: auto; }
+            .content-area { padding: 15px; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="toast-container" id="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast {{ category }}">
+                        <span>✨ {{ message }}</span>
+                        <span class="close-toast" onclick="this.parentElement.style.display='none';">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>Admin Panel</h2>
+        </div>
+        <div class="nav-menu">
+            <div id="nav-dashboard" class="nav-item active" onclick="openTab(event, 'tab-dashboard')">📊 Dashboard</div>
+            <div id="nav-pengaturan" class="nav-item" onclick="openTab(event, 'tab-pengaturan')">🎨 Atur Beranda & Footer</div>
+            <div id="nav-info" class="nav-item" onclick="openTab(event, 'tab-info')">📖 Tentang & Kontak</div>
+            <div id="nav-kegiatan" class="nav-item" onclick="openTab(event, 'tab-kegiatan')">📸 Kegiatan KKNT</div>
+            <div id="nav-tambah" class="nav-item" onclick="openTab(event, 'tab-tambah')">➕ Tambah Toko</div>
+            <div id="nav-daftar" class="nav-item" onclick="openTab(event, 'tab-daftar')">📋 Daftar Toko</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <button class="btn-top-action" id="themeToggleBtn" onclick="toggleTheme()">🌙 Mode</button>
+            <a href="/" target="_blank" class="btn-top-action">👁️ Lihat Web</a>
+            <a href="/logout" class="btn-logout" onclick="return confirm('Apakah Anda yakin ingin keluar dari panel Admin?');">Logout</a>
+        </header>
+
+        <div class="content-area">
+            
+            <!-- TAB 1: DASHBOARD -->
+            <div id="tab-dashboard" class="tab-section active">
+                <div class="welcome-card">
+                    <h2>Halo, Selamat Datang Admin! 👋</h2>
+                    <p>Kelola etalase UMKM, logo & footer KKNT, profil kegiatan, informasi tentang desa, dan kontak layanan dari satu tempat.</p>
+                    <div class="quick-actions">
+                        <button onclick="document.getElementById('nav-tambah').click()" class="btn-action primary">➕ Tambah UMKM</button>
+                        <button onclick="document.getElementById('nav-kegiatan').click()" class="btn-action">📸 Upload Kegiatan KKNT</button>
+                        <button onclick="document.getElementById('nav-pengaturan').click()" class="btn-action">🎨 Atur Logo & Footer</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🏪</div>
+                        <div class="stat-info">
+                            <h3>{{ stores|length }}</h3>
+                            <p>Total UMKM Aktif</p>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon">📸</div>
+                        <div class="stat-info">
+                            <h3>{{ activities|length }}</h3>
+                            <p>Dokumentasi KKNT</p>
+                        </div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-icon">🚀</div>
+                        <div class="stat-info">
+                            <h3>Online</h3>
+                            <p>Status Sistem</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PENGATURAN BERANDA, LOGO & FOOTER -->
+            <div id="tab-pengaturan" class="tab-section">
+                <div class="card">
+                    <h2 class="section-title">Konfigurasi Visual Beranda, Logo & Footer</h2>
+                    <form action="/admin/settings/update" method="POST" enctype="multipart/form-data">
+                        <h3 class="sub-title" style="margin-top: 10px;">🏠 Bagian Atas (Hero Banner & Background)</h3>
+                        <div class="form-group">
+                            <label>Judul Website / Nama Portal</label>
+                            <input type="text" name="title" value="{{ settings.title }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi Sambutan Utama (Hero Banner)</label>
+                            <textarea name="welcome_text" rows="3" required>{{ settings.welcome_text }}</textarea>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label>Background Banner Atas (Hero Section)</label>
+                                <input type="file" name="bg_file" accept="image/*">
+                                <small style="color: var(--text-muted); margin-top: 5px; display: block;">Kosongkan jika tidak ingin mengubah.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Background Halaman Utama (Body)</label>
+                                <input type="file" name="body_file" accept="image/*">
+                                <small style="color: var(--text-muted); margin-top: 5px; display: block;">Kosongkan jika tidak ingin mengubah.</small>
+                            </div>
+                        </div>
+
+                        <h3 class="sub-title">🔰 Logo KKNT & Teks Bagian Bawah (Footer)</h3>
+                        {% if settings.footer_logo %}
+                        <div class="logo-preview-row">
+                            <img src="{{ settings.footer_logo }}" alt="Logo KKNT Saat Ini" class="logo-preview-img">
+                            <div>
+                                <strong style="display:block; font-size: 13.5px;">Logo KKNT Terpasang Saat Ini</strong>
+                                <span style="font-size: 12px; color: var(--text-muted);">Pilih file baru di bawah jika ingin mengganti logo.</span>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="form-group">
+                            <label>Upload Logo KKNT (Tampil di Atas Judul Footer)</label>
+                            <input type="file" name="logo_file" accept="image/*">
+                        </div>
+                        <div class="form-group">
+                            <label>Judul Utama Footer (Nama Program / Kelompok KKNT)</label>
+                            <input type="text" name="footer_title" value="{{ settings.footer_title }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi Singkat Footer</label>
+                            <textarea name="footer_desc" rows="3" required>{{ settings.footer_desc }}</textarea>
+                        </div>
+
+                        <button type="submit">💾 Simpan Semua Pengaturan</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 3: ATUR TENTANG UMKM & KONTAK -->
+            <div id="tab-info" class="tab-section">
+                <div class="card">
+                    <h2 class="section-title">Pengaturan Menu Tentang & Kontak</h2>
+                    <form action="/admin/info/update" method="POST">
+                        <h3 class="sub-title" style="margin-top: 10px;">📖 Informasi Utama Menu Tentang UMKM</h3>
+                        <div class="form-group">
+                            <label>Judul Bagian Tentang</label>
+                            <input type="text" name="about_title" value="{{ settings.about_title }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi Lengkap Seputar UMKM Desa</label>
+                            <textarea name="about_text" rows="4" required>{{ settings.about_text }}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Visi & Tujuan Pemberdayaan</label>
+                            <textarea name="about_vision" rows="2" required>{{ settings.about_vision }}</textarea>
+                        </div>
+
+                        <h3 class="sub-title">✨ 3 Kartu Keunggulan (Bagian Bawah Menu Tentang)</h3>
+                        <div class="form-grid-3">
+                            <div class="mini-edit-box">
+                                <h4>Kartu Keunggulan 1</h4>
+                                <div class="form-group">
+                                    <label>Ikon / Emoji</label>
+                                    <input type="text" name="feat1_icon" value="{{ settings.feat1_icon }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Judul Kartu 1</label>
+                                    <input type="text" name="feat1_title" value="{{ settings.feat1_title }}" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Deskripsi Singkat</label>
+                                    <textarea name="feat1_desc" rows="3" required>{{ settings.feat1_desc }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="mini-edit-box">
+                                <h4>Kartu Keunggulan 2</h4>
+                                <div class="form-group">
+                                    <label>Ikon / Emoji</label>
+                                    <input type="text" name="feat2_icon" value="{{ settings.feat2_icon }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Judul Kartu 2</label>
+                                    <input type="text" name="feat2_title" value="{{ settings.feat2_title }}" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Deskripsi Singkat</label>
+                                    <textarea name="feat2_desc" rows="3" required>{{ settings.feat2_desc }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="mini-edit-box">
+                                <h4>Kartu Keunggulan 3</h4>
+                                <div class="form-group">
+                                    <label>Ikon / Emoji</label>
+                                    <input type="text" name="feat3_icon" value="{{ settings.feat3_icon }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Judul Kartu 3</label>
+                                    <input type="text" name="feat3_title" value="{{ settings.feat3_title }}" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Deskripsi Singkat</label>
+                                    <textarea name="feat3_desc" rows="3" required>{{ settings.feat3_desc }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="sub-title">📞 Informasi Menu Kontak</h3>
+                        <div class="form-group">
+                            <label>Alamat Sekretariat / Balai Desa</label>
+                            <input type="text" name="contact_address" value="{{ settings.contact_address }}" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label>Nomor WhatsApp Layanan</label>
+                                <input type="text" name="contact_whatsapp" value="{{ settings.contact_whatsapp }}" required placeholder="Contoh: 081234567890">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Resmi</label>
+                                <input type="text" name="contact_email" value="{{ settings.contact_email }}" required placeholder="Contoh: umkmdesa@gmail.com">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Akun Media Sosial (Instagram / Lainnya)</label>
+                            <input type="text" name="contact_instagram" value="{{ settings.contact_instagram }}" required placeholder="Contoh: @kknt87_desakolor">
+                        </div>
+
+                        <button type="submit" style="margin-top: 8px;">💾 Simpan Tentang & Kontak</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 4: PROFIL KEGIATAN KKNT -->
+            <div id="tab-kegiatan" class="tab-section">
+                <div class="card">
+                    <h2 class="section-title">Tambah Dokumentasi Kegiatan KKNT (Menu Profil)</h2>
+                    <form action="/admin/activity/add" method="POST" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Judul Kegiatan KKNT</label>
+                            <input type="text" name="title" required placeholder="Contoh: Sosialisasi Digital Marketing & Pembuatan Etalase UMKM">
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi Singkat Kegiatan</label>
+                            <textarea name="description" rows="3" required placeholder="Jelaskan secara singkat kegiatan yang dilaksanakan bersama pelaku UMKM..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Foto Dokumentasi Kegiatan</label>
+                            <input type="file" name="photo" accept="image/*" required>
+                        </div>
+                        <button type="submit">📸 Simpan Dokumentasi Kegiatan</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Daftar Dokumentasi Kegiatan KKNT</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Foto</th>
+                                    <th>Judul & Deskripsi Kegiatan</th>
+                                    <th>Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for act in activities %}
+                                <tr>
+                                    <td data-label="Foto"><img src="{{ act.photo_url }}" class="thumb" onerror="this.src='https://via.placeholder.com/70x48'"></td>
+                                    <td data-label="Kegiatan">
+                                        <strong style="font-size: 14.5px; display: block; margin-bottom: 4px;">{{ act.title }}</strong>
+                                        <span style="font-size: 12.5px; color: var(--text-muted);">{{ act.description }}</span>
+                                    </td>
+                                    <td data-label="Tindakan">
+                                        <div class="action-btns">
+                                            <button type="button" class="btn-edit"
+                                                onclick="openEditActivityModal('{{ act.id }}', '{{ act.title | replace("'", "\\'") }}', '{{ act.description | replace("'", "\\'") | replace("\n", "\\n") }}')">
+                                                ✏️ Edit
+                                            </button>
+                                            <form action="/admin/activity/delete/{{ act.id }}" method="POST" onsubmit="return confirm('Hapus dokumentasi kegiatan ini?');" style="margin:0;">
+                                                <button type="submit" class="btn-danger">🗑️ Hapus</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="3" style="text-align: center; padding: 35px; color: var(--text-muted);">📸 Belum ada foto kegiatan KKNT yang diunggah.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: TAMBAH TOKO -->
+            <div id="tab-tambah" class="tab-section">
+                <div class="card">
+                    <h2 class="section-title">Registrasi Mitra UMKM Baru</h2>
+                    <form action="/admin/store/add" method="POST" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Nama Toko / Usaha</label>
+                            <input type="text" name="name" required placeholder="Contoh: Kripik Singkong Super">
+                        </div>
+                        <div class="form-group">
+                            <label>Deskripsi Produk / Layanan</label>
+                            <textarea name="description" rows="3" required placeholder="Jelaskan keunggulan produk yang ditawarkan..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor WhatsApp (Aktif)</label>
+                            <input type="text" name="whatsapp" required placeholder="Contoh: 081234567890">
+                        </div>
+                        <div class="form-group">
+                            <label>Foto Etalase / Produk Unggulan</label>
+                            <input type="file" name="photo" accept="image/*" required>
+                        </div>
+                        <button type="submit">🚀 Tambahkan ke Database</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 6: DAFTAR TOKO -->
+            <div id="tab-daftar" class="tab-section">
+                <div class="card">
+                    <h2 class="section-title">Manajemen Data UMKM</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Visual</th>
+                                    <th>Identitas Toko</th>
+                                    <th>Kontak WhatsApp</th>
+                                    <th>Tindakan Sistem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for store in stores %}
+                                <tr>
+                                    <td data-label="Visual"><img src="{{ store.photo_url }}" class="thumb" onerror="this.src='https://via.placeholder.com/70x48'"></td>
+                                    <td data-label="Identitas Toko">
+                                        <strong style="font-size: 15px; display: block; margin-bottom: 4px;">{{ store.name }}</strong>
+                                        <span style="font-size: 12px; color: var(--text-muted);">Terdaftar di sistem</span>
+                                    </td>
+                                    <td data-label="WhatsApp"><span style="background: rgba(16, 185, 129, 0.12); color: #10b981; padding: 4px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">📱 {{ store.whatsapp }}</span></td>
+                                    <td data-label="Tindakan">
+                                        <div class="action-btns">
+                                            <button type="button" class="btn-edit" 
+                                                onclick="openEditModal('{{ store.id }}', '{{ store.name | replace("'", "\\'") }}', '{{ store.description | replace("'", "\\'") | replace("\n", "\\n") }}', '{{ store.whatsapp }}')">
+                                                ✏️ Edit
+                                            </button>
+                                            <form action="/admin/store/delete/{{ store.id }}" method="POST" onsubmit="return confirm('Peringatan: Data toko ini akan dihapus permanen. Lanjutkan?');" style="margin:0;">
+                                                <button type="submit" class="btn-danger">🗑️ Hapus</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="4" style="text-align: center; padding: 40px; color: var(--text-muted); font-style: italic;">📂 Belum ada data UMKM yang tersimpan di database.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL EDIT TOKO -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeEditModal()">&times;</span>
+            <h2 class="section-title" style="margin-top: 0; font-size: 1.4rem; border-bottom: none;">Perbarui Data Toko</h2>
+            <form id="editForm" action="" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Nama Toko</label>
+                    <input type="text" id="edit_name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi Produk</label>
+                    <textarea id="edit_description" name="description" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Nomor WhatsApp</label>
+                    <input type="text" id="edit_whatsapp" name="whatsapp" required>
+                </div>
+                <div class="form-group">
+                    <label>Ganti Foto (Opsional)</label>
+                    <input type="file" name="photo" accept="image/*">
+                </div>
+                <button type="submit" style="width: 100%; margin-top: 10px;">💾 Simpan Pembaruan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT KEGIATAN KKNT -->
+    <div id="editActivityModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeEditActivityModal()">&times;</span>
+            <h2 class="section-title" style="margin-top: 0; font-size: 1.4rem; border-bottom: none;">Edit Kegiatan KKNT</h2>
+            <form id="editActivityForm" action="" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Judul Kegiatan</label>
+                    <input type="text" id="edit_act_title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi Singkat</label>
+                    <textarea id="edit_act_desc" name="description" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Ganti Foto Dokumentasi (Opsional)</label>
+                    <input type="file" name="photo" accept="image/*">
+                </div>
+                <button type="submit" style="width: 100%; margin-top: 10px;">💾 Simpan Perubahan</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(function() {
+            var toasts = document.getElementsByClassName("toast");
+            for(var i = 0; i < toasts.length; i++){
+                toasts[i].style.opacity = '0';
+                setTimeout((toast) => toast.style.display = "none", 300, toasts[i]);
+            }
+        }, 4000);
+
+        function openTab(evt, tabId, navId) {
+            var tabContent = document.getElementsByClassName("tab-section");
+            for (var i = 0; i < tabContent.length; i++) tabContent[i].classList.remove("active");
+            
+            var navItems = document.getElementsByClassName("nav-item");
+            for (var i = 0; i < navItems.length; i++) navItems[i].classList.remove("active");
+            
+            document.getElementById(tabId).classList.add("active");
+            
+            if(evt && evt.currentTarget) {
+                evt.currentTarget.classList.add("active");
+                sessionStorage.setItem("lastTab", tabId);
+                sessionStorage.setItem("lastNav", evt.currentTarget.id);
+            } else if(navId) {
+                document.getElementById(navId).classList.add("active");
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeToggleBtn');
+            
+            if (body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                btn.innerHTML = "☀️ Terang";
+            } else {
+                body.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                btn.innerHTML = "🌙 Mode";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            var lastTab = sessionStorage.getItem("lastTab");
+            var lastNav = sessionStorage.getItem("lastNav");
+            if(lastTab && lastNav && document.getElementById(lastTab)) {
+                openTab(null, lastTab, lastNav);
+            }
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const body = document.body;
+            const btn = document.getElementById('themeToggleBtn');
+
+            body.setAttribute('data-theme', savedTheme);
+            btn.innerHTML = savedTheme === 'dark' ? "☀️ Terang" : "🌙 Mode";
+        });
+
+        function openEditModal(id, name, desc, wa) {
+            document.getElementById('editForm').action = "/admin/store/edit/" + id;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_description').value = desc;
+            if(wa.startsWith('62')) { wa = '0' + wa.substring(2); }
+            document.getElementById('edit_whatsapp').value = wa;
+            document.getElementById('editModal').style.display = "block";
+        }
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = "none";
+        }
+
+        function openEditActivityModal(id, title, desc) {
+            document.getElementById('editActivityForm').action = "/admin/activity/edit/" + id;
+            document.getElementById('edit_act_title').value = title;
+            document.getElementById('edit_act_desc').value = desc;
+            document.getElementById('editActivityModal').style.display = "block";
+        }
+        function closeEditActivityModal() {
+            document.getElementById('editActivityModal').style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('editModal')) closeEditModal();
+            if (event.target == document.getElementById('editActivityModal')) closeEditActivityModal();
+        }
+    </script>
+</body>
+</html>

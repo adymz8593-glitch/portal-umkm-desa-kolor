@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin - Portal UMKM</title>
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --input-border: rgba(255, 255, 255, 0.15);
+            --left-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.9)), url('{{ settings.bg_image if settings and settings.bg_image else "" }}');
+            --shadow-3d: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #e2e8f0;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --input-bg: rgba(241, 245, 249, 0.8);
+            --input-border: rgba(0, 0, 0, 0.1);
+            --left-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.85)), url('{{ settings.bg_image if settings and settings.bg_image else "" }}');
+            --shadow-3d: 0 25px 50px -12px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-size: cover;
+            background-position: center;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        /* Tombol Mode & Beranda di Pojok Kanan Atas */
+        .top-actions {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+        .btn-top {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            padding: 9px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+            border-color: var(--primary);
+        }
+
+        /* Kotak Utama Login */
+        .login-container {
+            display: flex;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            box-shadow: var(--shadow-3d);
+            width: 100%;
+            max-width: 820px;
+            min-height: 480px;
+            overflow: hidden; /* Mencegah bintang keluar dari kotak */
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Bagian Kiri (Banner HD 3D) */
+        .login-left {
+            flex: 1.1;
+            background: var(--left-bg);
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+        }
+        .login-left::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 10%, rgba(15, 23, 42, 0.4) 60%);
+            z-index: 1;
+        }
+        
+        /* --- ANIMASI BINTANG KEDAP-KEDIP --- */
+        .star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+            z-index: 2; /* Berada di atas overlay gelap, tapi di bawah kunci */
+            animation: twinkle infinite alternate ease-in-out;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.7); box-shadow: 0 0 2px rgba(255, 255, 255, 0.3); }
+            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px rgba(255, 255, 255, 1); }
+        }
+
+        /* --- ANIMASI LOGO KUNCI MELAYANG --- */
+        .animated-lock {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            animation: floatingLock 3.5s ease-in-out infinite;
+        }
+        @keyframes floatingLock {
+            0% { transform: translate(-50%, -50%) translateY(0px); filter: drop-shadow(0 5px 15px rgba(14, 165, 233, 0.4)); }
+            50% { transform: translate(-50%, -50%) translateY(-15px); filter: drop-shadow(0 15px 30px rgba(14, 165, 233, 0.7)); }
+            100% { transform: translate(-50%, -50%) translateY(0px); filter: drop-shadow(0 5px 15px rgba(14, 165, 233, 0.4)); }
+        }
+
+        /* Konten Kiri (Teks dan Badge) */
+        .left-content {
+            position: relative;
+            z-index: 4;
+        }
+        .left-content h2 {
+            font-size: 1.9rem;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+        .left-content p {
+            margin: 0;
+            font-size: 0.95rem;
+            opacity: 0.92;
+            line-height: 1.6;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+        .badge-admin {
+            display: inline-block;
+            background: rgba(14, 165, 233, 0.25);
+            border: 1px solid rgba(14, 165, 233, 0.5);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            backdrop-filter: blur(6px);
+            position: relative;
+            z-index: 4;
+        }
+
+        /* Bagian Kanan (Form Login Elegan) */
+        .login-right {
+            flex: 1.2;
+            padding: 40px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .login-right h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .login-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 13px;
+            letter-spacing: 0.3px;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            box-sizing: border-box;
+            font-size: 14px;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02) inset;
+            transition: all 0.3s ease;
+        }
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15), 0 2px 5px rgba(0,0,0,0.02) inset;
+        }
+
+        /* Checkbox Tampilkan Sandi 3D */
+        .show-password-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .show-password-container input {
+            cursor: pointer;
+            accent-color: var(--primary);
+            width: 16px; height: 16px;
+            border-radius: 4px;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 8px 18px rgba(14, 165, 233, 0.25);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(14, 165, 233, 0.35);
+            opacity: 0.95;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .login-footer span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Notifikasi Flash Error */
+        .alert-error {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Responsif untuk HP */
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+                max-width: 440px;
+            }
+            .login-left {
+                padding: 30px 25px;
+                min-height: 220px;
+            }
+            .login-right {
+                padding: 30px 25px;
+            }
+            .top-actions {
+                top: 15px;
+                right: 15px;
+            }
+            .animated-lock {
+                top: 40%;
+                width: 70px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- Tombol Mode & Beranda di Pojok Kanan Atas -->
+    <div class="top-actions">
+        <button class="btn-top" id="themeToggleBtn" onclick="toggleTheme()">🌙 Mode</button>
+        <a href="/" class="btn-top">🏠 Beranda</a>
+    </div>
+
+    <!-- Kotak Login Dua Sisi HD 3D -->
+    <div class="login-container">
+        
+        <!-- Sisi Kiri (Banner HD 3D + Bintang + Animasi Kunci) -->
+        <div class="login-left">
+            <!-- Bintang-bintang Kecil -->
+            <div class="star" style="top: 15%; left: 20%; width: 4px; height: 4px; animation-duration: 1.5s; animation-delay: 0s;"></div>
+            <div class="star" style="top: 25%; left: 80%; width: 3px; height: 3px; animation-duration: 2s; animation-delay: 0.5s;"></div>
+            <div class="star" style="top: 55%; left: 15%; width: 2px; height: 2px; animation-duration: 1.8s; animation-delay: 1s;"></div>
+            <div class="star" style="top: 65%; left: 85%; width: 4px; height: 4px; animation-duration: 2.5s; animation-delay: 0.2s;"></div>
+            <div class="star" style="top: 10%; left: 60%; width: 2px; height: 2px; animation-duration: 1.2s; animation-delay: 0.8s;"></div>
+            <div class="star" style="top: 40%; left: 10%; width: 3px; height: 3px; animation-duration: 2.2s; animation-delay: 1.5s;"></div>
+            <div class="star" style="top: 30%; left: 45%; width: 2px; height: 2px; animation-duration: 1.6s; animation-delay: 0.3s;"></div>
+
+            <!-- Icon Kunci Bergerak (Melayang) -->
+            <div class="animated-lock">
+                <svg width="85" height="85" viewBox="0 0 24 24" fill="none" stroke="url(#gradient-lock)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <defs>
+                        <linearGradient id="gradient-lock" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8" />
+                            <stop offset="100%" stop-color="#0284c7" />
+                        </linearGradient>
+                    </defs>
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    <circle cx="12" cy="16" r="1.5" fill="#38bdf8"></circle>
+                </svg>
+            </div>
+
+            <div class="badge-admin">Sistem Pengelola</div>
+            <div class="left-content">
+                <h2>{% if settings and settings.title %}{{ settings.title }}{% else %}Portal UMKM Desa{% endif %}</h2>
+                <p>Pusat kendali etalase digital UMKM dan pemberdayaan ekonomi kerakyatan berbasis teknologi modern.</p>
+            </div>
+        </div>
+
+        <!-- Sisi Kanan (Form Login Elegan) -->
+        <div class="login-right">
+            <h2>Masuk Admin</h2>
+            <div class="login-subtitle">Silakan masukkan kredensial akun Anda</div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert-error">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label>Username / Email</label>
+                    <input type="text" name="username" required placeholder="Masukkan username admin...">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="passwordInput" name="password" required placeholder="Masukkan password...">
+                </div>
+                
+                <!-- Checkbox Tampilkan Sandi -->
+                <div class="show-password-container">
+                    <input type="checkbox" id="showPassword" onclick="togglePassword()">
+                    <label for="showPassword" style="margin: 0; cursor: pointer; font-weight: 500; font-size: 13px;">Tampilkan Sandi</label>
+                </div>
+
+                <button type="submit">Masuk ke Dashboard</button>
+            </form>
+
+            <div class="login-footer">
+                &copy; 2026 Portal UMKM. Developed by <span>Moh Muhtadi Arifin</span>.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi Tampilkan/Sembunyikan Sandi
+        function togglePassword() {
+            const pwdInput = document.getElementById('passwordInput');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+            } else {
+                pwdInput.type = 'password';
+            }
+        }
+
+        // Fungsi Mode Gelap / Terang
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeToggleBtn');
+            
+            if (body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                btn.innerHTML = "☀️ Terang";
+            } else {
+                body.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                btn.innerHTML = "🌙 Mode";
+            }
+        }
+
+        // Memuat preferensi tema yang tersimpan di browser
+        document.addEventListener("DOMContentLoaded", function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const body = document.body;
+            const btn = document.getElementById('themeToggleBtn');
+
+            body.setAttribute('data-theme', savedTheme);
+            if (savedTheme === 'dark') {
+                btn.innerHTML = "☀️ Terang";
+            } else {
+                btn.innerHTML = "🌙 Mode";
+            }
+        });
+    </script>
+</body>
+</html>
