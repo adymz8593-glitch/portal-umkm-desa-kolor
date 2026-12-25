@@ -469,7 +469,7 @@ def delete_activity(id):
 @app.route('/sitemap.xml')
 def sitemap():
     base_url = request.url_root.rstrip('/')
-    ns = "http://sitemaps.org" + "/schemas/sitemap/0.9"
+    ns = "http://" + "www.sitemaps.org" + "/schemas/sitemap/0.9"
     xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="{ns}">
   <url>
