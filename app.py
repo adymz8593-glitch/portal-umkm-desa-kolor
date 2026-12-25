@@ -486,6 +486,5 @@ Allow: /
 Sitemap: https://vercel.app"""
     return Response(txt_content, mimetype='text/plain')
 
-
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
