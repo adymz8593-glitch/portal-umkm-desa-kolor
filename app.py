@@ -468,10 +468,11 @@ def delete_activity(id):
 # --- RUTE SEO (SITEMAP & ROBOTS) ---
 @app.route('/sitemap.xml')
 def sitemap():
-    xml_content = """<?xml version="1.0" encoding="UTF-8"?>
+    base_url = request.url_root.rstrip('/')
+    xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://sitemaps.org">
   <url>
-    <loc>https://vercel.app</loc>
+    <loc>{base_url}/</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -481,10 +482,12 @@ def sitemap():
 
 @app.route('/robots.txt')
 def robots():
-    txt_content = """User-agent: *
+    base_url = request.url_root.rstrip('/')
+    txt_content = f"""User-agent: *
 Allow: /
-Sitemap: https://vercel.app"""
+Sitemap: {base_url}/sitemap.xml"""
     return Response(txt_content, mimetype='text/plain')
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
