@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, g, flash
+from flask import Flask, render_template, request, redirect, url_for, session, g, flash,Response
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import cloudinary
@@ -465,6 +465,27 @@ def delete_activity(id):
     cursor.close()
     flash("Dokumentasi Kegiatan KKNT berhasil dihapus!", "success")
     return redirect(url_for('admin_dashboard'))
+# --- RUTE SEO (SITEMAP & ROBOTS) ---
+@app.route('/sitemap.xml')
+def sitemap():
+    xml_content = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url>
+    <loc>https://vercel.app</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>"""
+    return Response(xml_content, mimetype='application/xml')
+
+@app.route('/robots.txt')
+def robots():
+    txt_content = """User-agent: *
+Allow: /
+Sitemap: https://vercel.app"""
+    return Response(txt_content, mimetype='text/plain')
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
