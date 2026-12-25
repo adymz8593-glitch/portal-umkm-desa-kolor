@@ -469,8 +469,9 @@ def delete_activity(id):
 @app.route('/sitemap.xml')
 def sitemap():
     base_url = request.url_root.rstrip('/')
+    ns = "http://sitemaps.org" + "/schemas/sitemap/0.9"
     xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+<urlset xmlns="{ns}">
   <url>
     <loc>{base_url}/</loc>
     <lastmod>2026-12-25</lastmod>
@@ -487,7 +488,6 @@ def robots():
 Allow: /
 Sitemap: {base_url}/sitemap.xml"""
     return Response(txt_content, mimetype='text/plain')
-
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
